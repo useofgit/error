@@ -1,0 +1,72 @@
+JOIN General Mental Model
+SELECT columns
+FROM table1
+JOIN table2
+ON table1.common_column = table2.common_column;
+INNER JOIN
+
+Returns only matching rows.
+
+SELECT *
+FROM Customers c
+JOIN Accounts a
+ON c.C_ID = a.C_ID;
+LEFT JOIN
+
+Returns all rows from left table + matching rows from right table.
+
+SELECT *
+FROM Customers c
+LEFT JOIN Accounts a
+ON c.C_ID = a.C_ID;
+RIGHT JOIN
+
+Returns all rows from right table + matching rows from left table.
+
+SELECT *
+FROM Customers c
+RIGHT JOIN Accounts a
+ON c.C_ID = a.C_ID;
+FULL OUTER JOIN
+
+(MySQL workaround)
+
+SELECT *
+FROM Customers c
+LEFT JOIN Accounts a
+ON c.C_ID = a.C_ID
+
+UNION
+
+SELECT *
+FROM Customers c
+RIGHT JOIN Accounts a
+ON c.C_ID = a.C_ID;
+SELF JOIN
+
+Joining same table with itself.
+
+SELECT A.Emp_Name,
+       B.Emp_Name
+FROM Employee A
+JOIN Employee B
+ON A.Manager_ID = B.Emp_ID;
+JOIN with 3 Tables
+SELECT c.Name,
+       a.Type,
+       t.Amount
+FROM Customers c
+JOIN Accounts a
+ON c.C_ID = a.C_ID
+JOIN Transactions t
+ON a.ANO = t.ANO;
+Important Pattern to Remember
+FROM table1 alias1
+JOIN table2 alias2
+ON alias1.common_column = alias2.common_column
+
+Example:
+
+FROM Customers c
+JOIN Accounts a
+ON c.C_ID = a.C_ID
