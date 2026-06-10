@@ -1,0 +1,1572 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Constraint join check crud operation syntax in MySQL
+
+1. Constraints in MySQL
+Constraints are rules applied on table columns to maintain data integrity. 
+
+
+Types of Constraints
+Constraint	Purpose	Example
+NOT NULL	Column cannot store NULL	name VARCHAR(20) NOT NULL
+UNIQUE	No duplicate values	email VARCHAR(50) UNIQUE
+PRIMARY KEY	Unique + Not NULL	id INT PRIMARY KEY
+FOREIGN KEY	Maintains relation between tables	FOREIGN KEY(dept_id) REFERENCES department(id)
+CHECK	Restricts values	CHECK(age>=18)
+DEFAULT	Sets default value	city VARCHAR(20) DEFAULT 'Mumbai'
+Syntax of Constraints
+Create Table with Constraints
+CREATE TABLE Student (
+    sid INT PRIMARY KEY,
+    sname VARCHAR(30) NOT NULL,
+    email VARCHAR(50) UNIQUE,
+    age INT CHECK(age >= 18),
+    city VARCHAR(20) DEFAULT 'Mumbai'
+);
+Foreign Key Constraint
+CREATE TABLE Department (
+    dept_id INT PRIMARY KEY,
+    dept_name VARCHAR(30)
+);
+
+CREATE TABLE Employee (
+    emp_id INT PRIMARY KEY,
+    emp_name VARCHAR(30),
+    dept_id INT,
+    FOREIGN KEY(dept_id)
+    REFERENCES Department(dept_id)
+);
+Referential integrity constraints maintain consistency between two relations. 
+
+
+2. JOIN Syntax in MySQL
+Join is used to combine rows from multiple tables. 
+
+
+Assume:
+
+Student Table
+sid	name	dept_id
+1	Ram	101
+2	Shyam	102
+Department Table
+dept_id	dept_name
+101	CSE
+102	ECE
+INNER JOIN
+Returns matching rows from both tables.
+
+SELECT s.name, d.dept_name
+FROM Student s
+INNER JOIN Department d
+ON s.dept_id = d.dept_id;
+LEFT JOIN
+Returns all rows from left table.
+
+SELECT s.name, d.dept_name
+FROM Student s
+LEFT JOIN Department d
+ON s.dept_id = d.dept_id;
+RIGHT JOIN
+Returns all rows from right table.
+
+SELECT s.name, d.dept_name
+FROM Student s
+RIGHT JOIN Department d
+ON s.dept_id = d.dept_id;
+FULL OUTER JOIN
+(MySQL does not support directly)
+
+SELECT s.name, d.dept_name
+FROM Student s
+LEFT JOIN Department d
+ON s.dept_id = d.dept_id
+
+UNION
+
+SELECT s.name, d.dept_name
+FROM Student s
+RIGHT JOIN Department d
+ON s.dept_id = d.dept_id;
+SELF JOIN
+SELECT A.name, B.name
+FROM Employee A, Employee B
+WHERE A.manager_id = B.emp_id;
+3. CHECK Constraint Syntax
+During Table Creation
+CREATE TABLE Employee (
+    emp_id INT PRIMARY KEY,
+    salary INT CHECK(salary > 10000)
+);
+Add CHECK Later
+ALTER TABLE Employee
+ADD CONSTRAINT chk_salary
+CHECK(salary > 10000);
+4. CRUD Operations in MySQL
+CRUD means:
+
+C → Create
+
+R → Read
+
+U → Update
+
+D → Delete
+
+CREATE (INSERT)
+INSERT INTO Student(sid, sname, age)
+VALUES(1, 'Ram', 20);
+Insert multiple rows:
+
+INSERT INTO Student
+VALUES
+(2, 'Shyam', 21),
+(3, 'Hari', 22);
+READ (SELECT)
+SELECT * FROM Student;
+With condition:
+
+SELECT * FROM Student
+WHERE age > 20;
+The SELECT statement retrieves data from tables. 
+
+
+UPDATE
+UPDATE Student
+SET age = 23
+WHERE sid = 1;
+Update multiple columns:
+
+UPDATE Student
+SET sname = 'Ramesh',
+    age = 24
+WHERE sid = 1;
+DELETE
+DELETE FROM Student
+WHERE sid = 1;
+Delete all rows:
+
+DELETE FROM Student;
+5. Combined Example (Exam Style)
+CREATE TABLE Department(
+    dept_id INT PRIMARY KEY,
+    dept_name VARCHAR(30)
+);
+
+CREATE TABLE Student(
+    sid INT PRIMARY KEY,
+    sname VARCHAR(30) NOT NULL,
+    age INT CHECK(age >= 18),
+    dept_id INT,
+    FOREIGN KEY(dept_id)
+    REFERENCES Department(dept_id)
+);
+
+INSERT INTO Department VALUES(101,'CSE');
+
+INSERT INTO Student VALUES(1,'Ram',20,101);
+
+SELECT s.sname, d.dept_name
+FROM Student s
+INNER JOIN Department d
+ON s.dept_id = d.dept_id;
+
+UPDATE Student
+SET age = 21
+WHERE sid = 1;
+
+DELETE FROM Student
+WHERE sid = 1;
+
+
+codeshare.txt
+Document
+Cid should start from C
+
+If you want CID (or C_ID) to always start with 'C', use a CHECK constraint.
+
+Example:
+
+CREATE TABLE Customers(
+    C_ID CHAR(4) PRIMARY KEY,
+    Name VARCHAR(30) NOT NULL,
+    City VARCHAR(10),
+    Phone_no VARCHAR(10),
+
+    CHECK (C_ID LIKE 'C%')
+);
+This means:
+
+C001 → Valid
+
+C123 → Valid
+
+A001 → Invalid
+
+1001 → Invalid
+
+You can make it stricter so that format must be exactly like C001:
+
+CREATE TABLE Customers(
+    C_ID CHAR(4) PRIMARY KEY,
+    Name VARCHAR(30) NOT NULL,
+    City VARCHAR(10),
+    Phone_no VARCHAR(10),
+
+    CHECK (C_ID LIKE 'C___')
+);
+_ means exactly one character.
+
+So valid values:
+
+C001
+
+C123
+
+Invalid:
+
+CC01
+
+C1
+
+A001
+
+For your existing code:
+
+CREATE TABLE Customers(
+    C_ID CHAR(4) PRIMARY KEY,
+    Name VARCHAR(30) NOT NULL,
+    City VARCHAR(10) CHECK(City IN ('Delhi','Mumbai','Kolkata','Jaipur')),
+    Phone_no VARCHAR(10) NOT NULL,
+
+    CHECK (C_ID LIKE 'C%')
+);
+From your uploaded SQL code. 
+
+
+
+Use constraint 
+
+CREATE TABLE Customers(
+    C_ID CHAR(4) PRIMARY KEY,
+    Name VARCHAR(30) NOT NULL,
+    City VARCHAR(10),
+    Phone_no VARCHAR(10),
+
+    CONSTRAINT chk_cid
+    CHECK (C_ID LIKE 'C%')
+);
+Here:
+
+CONSTRAINT chk_cid → constraint name
+
+CHECK (C_ID LIKE 'C%') → ensures CID starts with C
+
+Example:
+
+INSERT INTO Customers VALUES('C001','Ram','Delhi','9876543210');
+✔ Valid
+
+INSERT INTO Customers VALUES('A001','Ram','Delhi','9876543210');
+✘ Invalid because it does not start with C
+
+
+Ends with c , in middle c syntax 
+
+Starts with C
+CONSTRAINT chk_cid
+CHECK (C_ID LIKE 'C%')
+Ends with C
+CONSTRAINT chk_cid
+CHECK (C_ID LIKE '%C')
+Examples:
+
+001C ✔
+
+ABCC ✔
+
+C001 ✘
+
+C in Middle
+CONSTRAINT chk_cid
+CHECK (C_ID LIKE '%C%')
+Examples:
+
+AC12 ✔
+
+12C4 ✔
+
+ABCD ✔
+
+1234 ✘
+
+Exactly Second Character is C
+CONSTRAINT chk_cid
+CHECK (C_ID LIKE '_C%')
+Examples:
+
+AC12 ✔
+
+1C45 ✔
+
+C123 ✘
+
+Exactly Third Character is C
+CONSTRAINT chk_cid
+CHECK (C_ID LIKE '__C%')
+Examples:
+
+ABC1 ✔
+
+12C4 ✔
+
+AC12 ✘
+
+
+Join general syntax
+
+General JOIN Syntax in MySQL
+INNER JOIN
+SELECT column_name
+FROM table1
+INNER JOIN table2
+ON table1.common_column = table2.common_column;
+LEFT JOIN
+SELECT column_name
+FROM table1
+LEFT JOIN table2
+ON table1.common_column = table2.common_column;
+RIGHT JOIN
+SELECT column_name
+FROM table1
+RIGHT JOIN table2
+ON table1.common_column = table2.common_column;
+FULL OUTER JOIN
+(MySQL workaround)
+
+SELECT column_name
+FROM table1
+LEFT JOIN table2
+ON table1.common_column = table2.common_column
+
+UNION
+
+SELECT column_name
+FROM table1
+RIGHT JOIN table2
+ON table1.common_column = table2.common_column;
+General Syntax Using Aliases
+SELECT t1.column_name, t2.column_name
+FROM table1 t1
+JOIN table2 t2
+ON t1.common_column = t2.common_column;
+Example
+SELECT c.Name, a.Balance
+FROM Customers c
+JOIN Accounts a
+ON c.C_ID = a.C_ID;
+From your uploaded SQL practice file. 
+
+
+
+Foreign key general syntax 
+
+Foreign Key General Syntax
+While Creating Table
+CREATE TABLE table2 (
+    column_name datatype,
+
+    CONSTRAINT fk_name
+    FOREIGN KEY (column_name)
+    REFERENCES table1(primary_key_column)
+);
+Simple Example
+CREATE TABLE Department(
+    dept_id INT PRIMARY KEY
+);
+
+CREATE TABLE Student(
+    sid INT PRIMARY KEY,
+    dept_id INT,
+
+    CONSTRAINT fk_dept
+    FOREIGN KEY(dept_id)
+    REFERENCES Department(dept_id)
+);
+ALTER TABLE Syntax
+ALTER TABLE table_name
+ADD CONSTRAINT fk_name
+FOREIGN KEY(column_name)
+REFERENCES parent_table(primary_key_column);
+Example
+ALTER TABLE Accounts
+ADD CONSTRAINT fk_customer
+FOREIGN KEY(C_ID)
+REFERENCES Customers(C_ID);
+Similar syntax is used in your uploaded SQL file. 
+
+
+
+image.png
+image.png
+this i practical lab exam question paper solve these questions 
+
+Q1. Create All Tables with Constraints
+CREATE TABLE Doctor(
+    DID CHAR(4),
+    DNAME VARCHAR(20) NOT NULL,
+    SPECIALIZATION VARCHAR(20) NOT NULL,
+
+    CONSTRAINT pk_doctor PRIMARY KEY(DID),
+
+    CONSTRAINT chk_did
+    CHECK(DID LIKE 'D___')
+);
+CREATE TABLE Patient(
+    PID CHAR(4),
+    PNAME VARCHAR(20) NOT NULL,
+    AGE NUMBER,
+
+    CONSTRAINT pk_patient PRIMARY KEY(PID),
+
+    CONSTRAINT chk_pid
+    CHECK(PID LIKE 'P___'),
+
+    CONSTRAINT chk_age
+    CHECK(AGE > 0)
+);
+CREATE TABLE Appointment(
+    AID CHAR(4),
+    PID CHAR(4),
+    DID CHAR(4),
+    FEES NUMBER,
+
+    CONSTRAINT pk_appointment
+    PRIMARY KEY(AID),
+
+    CONSTRAINT fk_pid
+    FOREIGN KEY(PID)
+    REFERENCES Patient(PID),
+
+    CONSTRAINT fk_did
+    FOREIGN KEY(DID)
+    REFERENCES Doctor(DID),
+
+    CONSTRAINT chk_fees
+    CHECK(FEES > 0)
+);
+Insert Values
+Doctor Table
+INSERT INTO Doctor VALUES('D001','Sharma','Cardiology');
+INSERT INTO Doctor VALUES('D002','Mehta','Neurology');
+INSERT INTO Doctor VALUES('D003','Roy','Orthopedics');
+INSERT INTO Doctor VALUES('D004','Das','Pediatrics');
+Patient Table
+INSERT INTO Patient VALUES('P101','Rahul',25);
+INSERT INTO Patient VALUES('P102','Priya',32);
+INSERT INTO Patient VALUES('P103','Amit',45);
+INSERT INTO Patient VALUES('P104','Neha',28);
+Appointment Table
+INSERT INTO Appointment VALUES('A001','P101','D001',500);
+INSERT INTO Appointment VALUES('A002','P102','D002',700);
+INSERT INTO Appointment VALUES('A003','P103','D001',500);
+INSERT INTO Appointment VALUES('A004','P104','D004',400);
+Q2. Names of Patients who consulted Doctor 'Sharma' (Using Subquery)
+SELECT PNAME
+FROM Patient
+WHERE PID IN
+(
+    SELECT PID
+    FROM Appointment
+    WHERE DID =
+    (
+        SELECT DID
+        FROM Doctor
+        WHERE DNAME = 'Sharma'
+    )
+);
+Q3. Display Specialization and Total Number of Appointments
+SELECT d.SPECIALIZATION,
+       COUNT(a.AID) AS TOTAL_APPOINTMENTS
+FROM Doctor d
+JOIN Appointment a
+ON d.DID = a.DID
+GROUP BY d.SPECIALIZATION;
+Q4. Display Patient Name and Doctor Name for all Appointments
+SELECT p.PNAME,
+       d.DNAME
+FROM Patient p
+JOIN Appointment a
+ON p.PID = a.PID
+JOIN Doctor d
+ON a.DID = d.DID;
+Q5. Doctor Name and Specialization having Highest Consultation Fee
+SELECT d.DNAME,
+       d.SPECIALIZATION
+FROM Doctor d
+JOIN Appointment a
+ON d.DID = a.DID
+WHERE a.FEES =
+(
+    SELECT MAX(FEES)
+    FROM Appointment
+);
+Q6. Increase Fees by 10% for Cardiology and Neurology
+UPDATE Appointment
+SET FEES = FEES + (FEES * 0.10)
+WHERE DID IN
+(
+    SELECT DID
+    FROM Doctor
+    WHERE SPECIALIZATION IN ('Cardiology','Neurology')
+);
+
+image.png
+image.png
+
+Q1. Create the Tables
+Customers Table
+CREATE TABLE Customers(
+    C_ID CHAR(4),
+
+    Name VARCHAR(30) NOT NULL,
+
+    City VARCHAR(10)
+    CHECK(City IN ('Delhi','Mumbai','Kolkata','Jaipur')),
+
+    Phone_no VARCHAR(10) NOT NULL,
+
+    CONSTRAINT pk_customer
+    PRIMARY KEY(C_ID),
+
+    CONSTRAINT chk_cid
+    CHECK(C_ID LIKE 'C___')
+);
+Accounts Table
+CREATE TABLE Accounts(
+    ANO CHAR(5),
+
+    C_ID CHAR(4),
+
+    Type VARCHAR(20) NOT NULL,
+
+    Balance NUMBER
+    CHECK(Balance > 0),
+
+    CONSTRAINT pk_account
+    PRIMARY KEY(ANO),
+
+    CONSTRAINT fk_customer
+    FOREIGN KEY(C_ID)
+    REFERENCES Customers(C_ID),
+
+    CONSTRAINT chk_ano
+    CHECK(ANO LIKE 'A____')
+);
+Transactions Table
+CREATE TABLE Transactions(
+    CID CHAR(4),
+
+    ANO CHAR(5),
+
+    Type VARCHAR(20) NOT NULL,
+
+    Amount NUMBER
+    CHECK(Amount > 1000),
+
+    CONSTRAINT pk_transaction
+    PRIMARY KEY(CID,ANO),
+
+    CONSTRAINT fk_cid
+    FOREIGN KEY(CID)
+    REFERENCES Customers(C_ID),
+
+    CONSTRAINT fk_ano
+    FOREIGN KEY(ANO)
+    REFERENCES Accounts(ANO)
+);
+Insert Values
+Customers
+INSERT INTO Customers VALUES('C001','Ramesh Kumar','Delhi','9876543210');
+INSERT INTO Customers VALUES('C002','Anita Sharma','Mumbai','9123456780');
+INSERT INTO Customers VALUES('C003','Suresh Verma','Jaipur','9988776655');
+INSERT INTO Customers VALUES('C004','Neha Singh','Kolkata','9090909090');
+Accounts
+INSERT INTO Accounts VALUES('A1001','C001','Savings',50000);
+INSERT INTO Accounts VALUES('A1002','C002','Current',75000);
+INSERT INTO Accounts VALUES('A1003','C003','Savings',30000);
+INSERT INTO Accounts VALUES('A1004','C004','Savings',90000);
+Transactions
+INSERT INTO Transactions VALUES('C001','A1001','Deposit',10000);
+INSERT INTO Transactions VALUES('C002','A1002','Withdrawal',5000);
+INSERT INTO Transactions VALUES('C003','A1003','Deposit',7000);
+INSERT INTO Transactions VALUES('C004','A1004','Withdrawal',15000);
+Q2. Show Customer Name along with Total Number of Transactions
+SELECT c.Name,
+       COUNT(*) AS Total_Transactions
+FROM Customers c
+JOIN Transactions t
+ON c.C_ID = t.CID
+GROUP BY c.Name;
+Q3. Display Customer Name along with Account Type
+SELECT c.Name,
+       a.Type
+FROM Customers c
+JOIN Accounts a
+ON c.C_ID = a.C_ID;
+Q4. Display Account Details along with Total Transaction Amount per Account
+SELECT a.ANO,
+       a.C_ID,
+       a.Type,
+       a.Balance,
+       SUM(t.Amount) AS Total_Transaction_Amount
+FROM Accounts a
+JOIN Transactions t
+ON a.ANO = t.ANO
+GROUP BY a.ANO,
+         a.C_ID,
+         a.Type,
+         a.Balance;
+Q5. Display Customer Details having Highest Account Balance (Using Subquery)
+SELECT c.*
+FROM Customers c
+JOIN Accounts a
+ON c.C_ID = a.C_ID
+WHERE a.Balance =
+(
+    SELECT MAX(Balance)
+    FROM Accounts
+);
+Q6. Update Balance by Adding ₹5000 to all Savings Accounts
+UPDATE Accounts
+SET Balance = Balance + 5000
+WHERE Type = 'Savings';
+
+what if i use ANO CHAR(5) PRIMARY KEY, ?is this correct ?
+
+Yes, absolutely correct. 👍
+
+You can directly write:
+
+ANO CHAR(5) PRIMARY KEY
+inside CREATE TABLE.
+
+Example:
+
+CREATE TABLE Accounts(
+    ANO CHAR(5) PRIMARY KEY,
+    C_ID CHAR(4),
+    Type VARCHAR(20) NOT NULL,
+    Balance NUMBER
+);
+This is the short form.
+
+But if you want to give a custom constraint name, then use:
+
+CONSTRAINT pk_account PRIMARY KEY(ANO)
+Example:
+
+CREATE TABLE Accounts(
+    ANO CHAR(5),
+
+    CONSTRAINT pk_account
+    PRIMARY KEY(ANO)
+);
+Difference
+Short Form
+ANO CHAR(5) PRIMARY KEY
+Easier
+
+Mostly used in labs/exams
+
+Constraint Form
+CONSTRAINT pk_account PRIMARY KEY(ANO)
+Gives explicit constraint name
+
+Better for professional databases
+
+Easier to identify errors
+
+Both are correct SQL syntax.
+
+
+give general syntax of each typrs of cases 
+
+1. PRIMARY KEY Syntax
+Short Form
+column_name datatype PRIMARY KEY
+Example
+SID INT PRIMARY KEY
+Constraint Form
+CONSTRAINT constraint_name
+PRIMARY KEY(column_name)
+Example
+CONSTRAINT pk_student
+PRIMARY KEY(SID)
+2. FOREIGN KEY Syntax
+General Syntax
+CONSTRAINT constraint_name
+FOREIGN KEY(column_name)
+REFERENCES parent_table(parent_column)
+Example
+CONSTRAINT fk_dept
+FOREIGN KEY(dept_id)
+REFERENCES Department(dept_id)
+3. CHECK Constraint Syntax
+General Syntax
+CONSTRAINT constraint_name
+CHECK(condition)
+Example
+CONSTRAINT chk_age
+CHECK(age > 0)
+4. NOT NULL Syntax
+General Syntax
+column_name datatype NOT NULL
+Example
+name VARCHAR(30) NOT NULL
+5. UNIQUE Constraint Syntax
+Short Form
+column_name datatype UNIQUE
+Example
+email VARCHAR(50) UNIQUE
+Constraint Form
+CONSTRAINT constraint_name
+UNIQUE(column_name)
+Example
+CONSTRAINT uq_email
+UNIQUE(email)
+6. DEFAULT Constraint Syntax
+General Syntax
+column_name datatype DEFAULT value
+Example
+city VARCHAR(20) DEFAULT 'Delhi'
+7. Composite Primary Key Syntax
+General Syntax
+CONSTRAINT constraint_name
+PRIMARY KEY(column1, column2)
+Example
+CONSTRAINT pk_transaction
+PRIMARY KEY(CID, ANO)
+8. LIKE with CHECK Syntax
+Starts with Character
+CHECK(column_name LIKE 'C%')
+Ends with Character
+CHECK(column_name LIKE '%C')
+Contains Character
+CHECK(column_name LIKE '%C%')
+Exact Length Pattern
+CHECK(column_name LIKE 'C___')
+(_ = one character)
+
+9. JOIN General Syntax
+INNER JOIN
+SELECT columns
+FROM table1
+JOIN table2
+ON table1.column = table2.column;
+LEFT JOIN
+SELECT columns
+FROM table1
+LEFT JOIN table2
+ON table1.column = table2.column;
+RIGHT JOIN
+SELECT columns
+FROM table1
+RIGHT JOIN table2
+ON table1.column = table2.column;
+10. GROUP BY Syntax
+SELECT column_name,
+       aggregate_function(column_name)
+FROM table_name
+GROUP BY column_name;
+Example
+SELECT dept_id,
+       COUNT(*)
+FROM Employee
+GROUP BY dept_id;
+11. Subquery Syntax
+IN Subquery
+SELECT column_name
+FROM table_name
+WHERE column_name IN
+(
+    SELECT column_name
+    FROM table_name
+);
+Scalar Subquery
+SELECT *
+FROM table_name
+WHERE column_name =
+(
+    SELECT MAX(column_name)
+    FROM table_name
+);
+12. UPDATE Syntax
+UPDATE table_name
+SET column_name = value
+WHERE condition;
+Example
+UPDATE Accounts
+SET Balance = Balance + 5000
+WHERE Type = 'Savings';
+13. DELETE Syntax
+DELETE FROM table_name
+WHERE condition;
+14. INSERT Syntax
+INSERT INTO table_name
+VALUES(value1, value2, value3);
+15. SELECT Syntax
+SELECT column_names
+FROM table_name
+WHERE condition;
+
+create a table which uses all types of cases like primary key foreign key check constraints 
+
+CREATE TABLE Employee(
+
+    -- PRIMARY KEY
+    Emp_ID CHAR(5) PRIMARY KEY,
+
+    -- NOT NULL
+    Emp_Name VARCHAR(30) NOT NULL,
+
+    -- UNIQUE
+    Email VARCHAR(50) UNIQUE,
+
+    -- DEFAULT
+    City VARCHAR(20) DEFAULT 'Delhi',
+
+    -- CHECK
+    Age NUMBER CHECK(Age > 18),
+
+    Salary NUMBER,
+
+    Dept_ID CHAR(4),
+
+    -- CHECK with LIKE
+    CONSTRAINT chk_empid
+    CHECK(Emp_ID LIKE 'E____'),
+
+    -- FOREIGN KEY
+    CONSTRAINT fk_dept
+    FOREIGN KEY(Dept_ID)
+    REFERENCES Department(Dept_ID)
+);
+Parent Table for Foreign Key
+CREATE TABLE Department(
+    Dept_ID CHAR(4) PRIMARY KEY,
+    Dept_Name VARCHAR(20) NOT NULL
+);
+Constraints Used
+Constraint	Used In
+PRIMARY KEY	Emp_ID
+FOREIGN KEY	Dept_ID
+CHECK	Age > 18
+CHECK with LIKE	Emp_ID LIKE 'E____'
+NOT NULL	Emp_Name
+UNIQUE	Email
+DEFAULT	City
+
+join 
+
+JOIN General Mental Model
+SELECT columns
+FROM table1
+JOIN table2
+ON table1.common_column = table2.common_column;
+INNER JOIN
+Returns only matching rows.
+
+SELECT *
+FROM Customers c
+JOIN Accounts a
+ON c.C_ID = a.C_ID;
+LEFT JOIN
+Returns all rows from left table + matching rows from right table.
+
+SELECT *
+FROM Customers c
+LEFT JOIN Accounts a
+ON c.C_ID = a.C_ID;
+RIGHT JOIN
+Returns all rows from right table + matching rows from left table.
+
+SELECT *
+FROM Customers c
+RIGHT JOIN Accounts a
+ON c.C_ID = a.C_ID;
+FULL OUTER JOIN
+(MySQL workaround)
+
+SELECT *
+FROM Customers c
+LEFT JOIN Accounts a
+ON c.C_ID = a.C_ID
+
+UNION
+
+SELECT *
+FROM Customers c
+RIGHT JOIN Accounts a
+ON c.C_ID = a.C_ID;
+SELF JOIN
+Joining same table with itself.
+
+SELECT A.Emp_Name,
+       B.Emp_Name
+FROM Employee A
+JOIN Employee B
+ON A.Manager_ID = B.Emp_ID;
+JOIN with 3 Tables
+SELECT c.Name,
+       a.Type,
+       t.Amount
+FROM Customers c
+JOIN Accounts a
+ON c.C_ID = a.C_ID
+JOIN Transactions t
+ON a.ANO = t.ANO;
+Important Pattern to Remember
+FROM table1 alias1
+JOIN table2 alias2
+ON alias1.common_column = alias2.common_column
+Example:
+
+FROM Customers c
+JOIN Accounts a
+ON c.C_ID = a.C_ID
+c → alias for Customers
+
+a → alias for Accounts
+
+This is the standard exam/lab style.
+
+
+based on lab question what are most expected types of question , most probable question 
+
+Based on your DBMS lab papers, uploaded SQL files, and repeated pattern of questions, these are the most expected practical lab exam question types for your Introduction to Databases course. The lab is heavily focused on:
+
+DDL
+
+Constraints
+
+DML
+
+JOIN
+
+GROUP BY
+
+Subquery
+
+UPDATE
+
+Aggregate Functions
+
+These topics are repeatedly mentioned in your lesson plan under assignments and labs. 
+
+ 
+
+ 
+
+
+MOST PROBABLE LAB EXAM STRUCTURE
+Almost every paper follows this pattern:
+
+Question	Topic
+Q1	Create tables + constraints + insert values
+Q2	Subquery
+Q3	JOIN
+Q4	GROUP BY + aggregate
+Q5	MAX/MIN using subquery
+Q6	UPDATE query
+1. MOST EXPECTED CREATE TABLE QUESTIONS
+Very High Probability
+You will be asked to create 2–3 related tables.
+
+Expected Entities
+Customer–Account–Transaction
+
+Student–Course–Enrollment
+
+Doctor–Patient–Appointment
+
+Employee–Department–Project
+
+Library–Book–Issue
+
+Supplier–Product–Order
+
+Hotel–Room–Booking
+
+MOST EXPECTED CONSTRAINTS
+Primary Key
+SID INT PRIMARY KEY
+Foreign Key
+FOREIGN KEY(CID)
+REFERENCES Customer(CID)
+Check Constraint
+CHECK(Age > 18)
+CHECK with LIKE
+Very important and highly expected.
+
+Starts with character
+CHECK(CID LIKE 'C%')
+Exact pattern
+CHECK(CID LIKE 'C___')
+City IN Constraint
+VERY COMMON
+
+CHECK(City IN ('Delhi','Mumbai','Kolkata'))
+2. MOST EXPECTED JOIN QUESTIONS
+MOST COMMON
+Display customer name along with account type
+Pattern:
+
+SELECT c.Name, a.Type
+FROM Customer c
+JOIN Account a
+ON c.CID = a.CID;
+VERY COMMON
+Join 3 tables
+SELECT c.Name, a.Type, t.Amount
+FROM Customer c
+JOIN Account a
+ON c.CID = a.CID
+JOIN Transaction t
+ON a.ANO = t.ANO;
+3. MOST EXPECTED GROUP BY QUESTIONS
+COUNT
+SELECT Dept_ID, COUNT(*)
+FROM Employee
+GROUP BY Dept_ID;
+SUM
+SELECT ANO, SUM(Amount)
+FROM Transaction
+GROUP BY ANO;
+AVG
+SELECT Dept_ID, AVG(Salary)
+FROM Employee
+GROUP BY Dept_ID;
+4. MOST EXPECTED SUBQUERY QUESTIONS
+These are almost guaranteed.
+
+MAX Balance / MAX Salary
+SELECT *
+FROM Accounts
+WHERE Balance =
+(
+    SELECT MAX(Balance)
+    FROM Accounts
+);
+Using IN
+SELECT Name
+FROM Customer
+WHERE CID IN
+(
+    SELECT CID
+    FROM Accounts
+);
+Nested Subquery
+Very probable.
+
+SELECT PNAME
+FROM Patient
+WHERE PID IN
+(
+    SELECT PID
+    FROM Appointment
+    WHERE DID =
+    (
+        SELECT DID
+        FROM Doctor
+        WHERE DNAME='Sharma'
+    )
+);
+5. MOST EXPECTED UPDATE QUESTIONS
+Increase salary/balance/fees
+UPDATE Accounts
+SET Balance = Balance + 5000
+WHERE Type='Savings';
+Percentage increment
+UPDATE Employee
+SET Salary = Salary + Salary*0.10
+WHERE Dept='HR';
+6. MOST EXPECTED AGGREGATE QUESTIONS
+COUNT
+SELECT COUNT(*)
+FROM Employee;
+SUM
+SELECT SUM(Salary)
+FROM Employee;
+AVG
+SELECT AVG(Salary)
+FROM Employee;
+MAX/MIN
+SELECT MAX(Balance)
+FROM Accounts;
+7. MOST EXPECTED THEORY/VIVA QUESTIONS
+These are extremely likely in viva.
+
+Difference Between
+DELETE vs TRUNCATE vs DROP
+
+PRIMARY KEY vs FOREIGN KEY
+
+WHERE vs HAVING
+
+CHAR vs VARCHAR
+
+INNER JOIN vs OUTER JOIN
+
+UNIQUE vs PRIMARY KEY
+
+Explain Constraints
+CHECK
+
+NOT NULL
+
+UNIQUE
+
+FOREIGN KEY
+
+LIKE Operator Patterns
+'C%'
+'%C'
+'%C%'
+'C___'
+'_C%'
+Very important.
+
+8. MOST PROBABLE FULL LAB QUESTION
+This exact structure is highly likely:
+
+Q1
+Create tables with:
+
+PRIMARY KEY
+
+FOREIGN KEY
+
+CHECK
+
+CHECK with LIKE
+
+NOT NULL
+
+Insert values.
+
+Q2
+Write JOIN query.
+
+Q3
+Write GROUP BY query.
+
+Q4
+Write Subquery using MAX/MIN.
+
+Q5
+Write UPDATE query.
+
+FINAL EXAM STRATEGY
+If you master only these patterns, you can solve around 80–90% of DBMS lab papers:
+
+CREATE TABLE
+
+Constraints
+
+INSERT
+
+JOIN
+
+GROUP BY
+
+Aggregate functions
+
+Subqueries
+
+UPDATE
+
+These are the core repeated practical patterns across your uploaded lab papers and notes.
+
+
+subquery general syntax
+
+General Subquery Syntax
+A subquery is a query written inside another query.
+
+1. Subquery with IN
+General Syntax
+SELECT column_name
+FROM table_name
+WHERE column_name IN
+(
+    SELECT column_name
+    FROM table_name
+    WHERE condition
+);
+Example
+SELECT Name
+FROM Customers
+WHERE C_ID IN
+(
+    SELECT C_ID
+    FROM Accounts
+);
+2. Subquery with =
+General Syntax
+SELECT column_name
+FROM table_name
+WHERE column_name =
+(
+    SELECT aggregate_function(column_name)
+    FROM table_name
+);
+Example
+SELECT *
+FROM Accounts
+WHERE Balance =
+(
+    SELECT MAX(Balance)
+    FROM Accounts
+);
+3. Nested Subquery
+(Subquery inside another subquery)
+
+General Syntax
+SELECT column_name
+FROM table1
+WHERE column_name IN
+(
+    SELECT column_name
+    FROM table2
+    WHERE column_name =
+    (
+        SELECT column_name
+        FROM table3
+        WHERE condition
+    )
+);
+Example
+SELECT PNAME
+FROM Patient
+WHERE PID IN
+(
+    SELECT PID
+    FROM Appointment
+    WHERE DID =
+    (
+        SELECT DID
+        FROM Doctor
+        WHERE DNAME='Sharma'
+    )
+);
+4. EXISTS Subquery
+General Syntax
+SELECT column_name
+FROM table1
+WHERE EXISTS
+(
+    SELECT *
+    FROM table2
+    WHERE table1.column = table2.column
+);
+5. ANY Subquery
+General Syntax
+SELECT column_name
+FROM table_name
+WHERE column_name > ANY
+(
+    SELECT column_name
+    FROM table_name
+);
+6. ALL Subquery
+General Syntax
+SELECT column_name
+FROM table_name
+WHERE column_name > ALL
+(
+    SELECT column_name
+    FROM table_name
+);
+Most Important Exam Patterns
+Maximum Value
+WHERE column_name =
+(
+    SELECT MAX(column_name)
+    FROM table_name
+)
+Minimum Value
+WHERE column_name =
+(
+    SELECT MIN(column_name)
+    FROM table_name
+)
+Using IN
+WHERE column_name IN
+(
+    SELECT column_name
+    FROM table_name
+)
+These three are the most commonly asked DBMS lab subqueries.
+
+
+GROUP BY + aggregate general syntax
+
+GROUP BY + Aggregate Function General Syntax
+SELECT column_name,
+       aggregate_function(column_name)
+FROM table_name
+GROUP BY column_name;
+Most Common Aggregate Functions
+Function	Purpose
+COUNT()	Counts rows
+SUM()	Adds values
+AVG()	Finds average
+MAX()	Finds maximum
+MIN()	Finds minimum
+1. COUNT() with GROUP BY
+General Syntax
+SELECT column_name,
+       COUNT(*)
+FROM table_name
+GROUP BY column_name;
+Example
+SELECT Dept_ID,
+       COUNT(*)
+FROM Employee
+GROUP BY Dept_ID;
+2. SUM() with GROUP BY
+General Syntax
+SELECT column_name,
+       SUM(column_name)
+FROM table_name
+GROUP BY column_name;
+Example
+SELECT ANO,
+       SUM(Amount)
+FROM Transactions
+GROUP BY ANO;
+3. AVG() with GROUP BY
+General Syntax
+SELECT column_name,
+       AVG(column_name)
+FROM table_name
+GROUP BY column_name;
+Example
+SELECT Dept_ID,
+       AVG(Salary)
+FROM Employee
+GROUP BY Dept_ID;
+4. MAX() with GROUP BY
+General Syntax
+SELECT column_name,
+       MAX(column_name)
+FROM table_name
+GROUP BY column_name;
+5. MIN() with GROUP BY
+General Syntax
+SELECT column_name,
+       MIN(column_name)
+FROM table_name
+GROUP BY column_name;
+GROUP BY with JOIN (Very Important for Lab)
+General Syntax
+SELECT table1.column_name,
+       aggregate_function(table2.column_name)
+FROM table1
+JOIN table2
+ON table1.common_column = table2.common_column
+GROUP BY table1.column_name;
+Example
+SELECT c.Name,
+       COUNT(*) AS Total_Transactions
+FROM Customers c
+JOIN Transactions t
+ON c.C_ID = t.CID
+GROUP BY c.Name;
+Important Rule
+Any non-aggregate column in SELECT must be written in GROUP BY.
+
+Correct:
+
+SELECT Dept_ID,
+       COUNT(*)
+FROM Employee
+GROUP BY Dept_ID;
+Wrong:
+
+SELECT Dept_ID, Name,
+       COUNT(*)
+FROM Employee
+GROUP BY Dept_ID;
+(Name is neither aggregated nor grouped)
+
+
+
+MAX/MIN using subquery general syntax 
+
+MAX using Subquery — General Syntax
+SELECT column_name
+FROM table_name
+WHERE column_name =
+(
+    SELECT MAX(column_name)
+    FROM table_name
+);
+Example
+SELECT *
+FROM Accounts
+WHERE Balance =
+(
+    SELECT MAX(Balance)
+    FROM Accounts
+);
+MIN using Subquery — General Syntax
+SELECT column_name
+FROM table_name
+WHERE column_name =
+(
+    SELECT MIN(column_name)
+    FROM table_name
+);
+Example
+SELECT *
+FROM Employee
+WHERE Salary =
+(
+    SELECT MIN(Salary)
+    FROM Employee
+);
+MAX/MIN with JOIN (Very Important for Lab)
+General Syntax
+SELECT t1.column_name,
+       t2.column_name
+FROM table1 t1
+JOIN table2 t2
+ON t1.common_column = t2.common_column
+WHERE t2.column_name =
+(
+    SELECT MAX(column_name)
+    FROM table2
+);
+Example
+SELECT c.Name,
+       a.Balance
+FROM Customers c
+JOIN Accounts a
+ON c.C_ID = a.C_ID
+WHERE a.Balance =
+(
+    SELECT MAX(Balance)
+    FROM Accounts
+);
+MIN Example with JOIN
+SELECT e.Emp_Name,
+       d.Dept_Name
+FROM Employee e
+JOIN Department d
+ON e.Dept_ID = d.Dept_ID
+WHERE e.Salary =
+(
+    SELECT MIN(Salary)
+    FROM Employee
+);
+Most Common Exam Pattern
+WHERE column_name =
+(
+    SELECT MAX(column_name)
+    FROM table_name
+)
+and
+
+WHERE column_name =
+(
+    SELECT MIN(column_name)
+    FROM table_name
+)
+These are among the most frequently asked DBMS lab subqueries.
+
+
+
+Q6	UPDATE query general syntax
+
+UPDATE Query — General Syntax
+UPDATE table_name
+SET column_name = value
+WHERE condition;
+Update Single Column
+Example
+UPDATE Employee
+SET Salary = 50000
+WHERE Emp_ID = 'E001';
+Update Multiple Columns
+General Syntax
+UPDATE table_name
+SET column1 = value1,
+    column2 = value2
+WHERE condition;
+Example
+UPDATE Student
+SET Name = 'Rahul',
+    Age = 21
+WHERE SID = 101;
+Increase Value
+General Syntax
+UPDATE table_name
+SET column_name = column_name + value
+WHERE condition;
+Example
+UPDATE Accounts
+SET Balance = Balance + 5000
+WHERE Type = 'Savings';
+Percentage Increase
+General Syntax
+UPDATE table_name
+SET column_name = column_name + (column_name * percentage)
+WHERE condition;
+Example
+UPDATE Employee
+SET Salary = Salary + (Salary * 0.10)
+WHERE Dept = 'HR';
+UPDATE using Subquery
+General Syntax
+UPDATE table_name
+SET column_name = value
+WHERE column_name IN
+(
+    SELECT column_name
+    FROM table_name
+    WHERE condition
+);
+Example
+UPDATE Appointment
+SET Fees = Fees + 100
+WHERE DID IN
+(
+    SELECT DID
+    FROM Doctor
+    WHERE Specialization = 'Cardiology'
+);
+Important Rule
+If WHERE is omitted:
+
+UPDATE Employee
+SET Salary = 50000;
+➡ All rows get updated.
+
+
+
+Q6	UPDATE query general syntax
+
