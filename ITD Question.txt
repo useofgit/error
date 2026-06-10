@@ -1,0 +1,81 @@
+Create All Tables with Constraints
+
+CREATE TABLE Doctor(    DID CHAR(4),    DNAME VARCHAR(20) NOT NULL,    SPECIALIZATION VARCHAR(20) NOT NULL,    CONSTRAINT pk_doctor PRIMARY KEY(DID),    CONSTRAINT chk_did    CHECK(DID LIKE 'D___'));
+CREATE TABLE Patient(    PID CHAR(4),    PNAME VARCHAR(20) NOT NULL,    AGE NUMBER,    CONSTRAINT pk_patient PRIMARY KEY(PID),    CONSTRAINT chk_pid    CHECK(PID LIKE 'P___'),    CONSTRAINT chk_age    CHECK(AGE > 0));
+CREATE TABLE Appointment(    AID CHAR(4),    PID CHAR(4),    DID CHAR(4),    FEES NUMBER,    CONSTRAINT pk_appointment    PRIMARY KEY(AID),    CONSTRAINT fk_pid    FOREIGN KEY(PID)    REFERENCES Patient(PID),    CONSTRAINT fk_did    FOREIGN KEY(DID)    REFERENCES Doctor(DID),    CONSTRAINT chk_fees    CHECK(FEES > 0));
+
+Insert Values
+Doctor Table
+
+INSERT INTO Doctor VALUES('D001','Sharma','Cardiology');INSERT INTO Doctor VALUES('D002','Mehta','Neurology');INSERT INTO Doctor VALUES('D003','Roy','Orthopedics');INSERT INTO Doctor VALUES('D004','Das','Pediatrics');
+
+Patient Table
+
+INSERT INTO Patient VALUES('P101','Rahul',25);INSERT INTO Patient VALUES('P102','Priya',32);INSERT INTO Patient VALUES('P103','Amit',45);INSERT INTO Patient VALUES('P104','Neha',28);
+
+Appointment Table
+
+INSERT INTO Appointment VALUES('A001','P101','D001',500);INSERT INTO Appointment VALUES('A002','P102','D002',700);INSERT INTO Appointment VALUES('A003','P103','D001',500);INSERT INTO Appointment VALUES('A004','P104','D004',400);
+
+Q2. Names of Patients who consulted Doctor 'Sharma' (Using Subquery)
+
+SELECT PNAMEFROM PatientWHERE PID IN(    SELECT PID    FROM Appointment    WHERE DID =    (        SELECT DID        FROM Doctor        WHERE DNAME = 'Sharma'    ));
+
+Q3. Display Specialization and Total Number of Appointments
+
+SELECT d.SPECIALIZATION,       COUNT(a.AID) AS TOTAL_APPOINTMENTSFROM Doctor dJOIN Appointment aON d.DID = a.DIDGROUP BY d.SPECIALIZATION;
+
+Q4. Display Patient Name and Doctor Name for all Appointments
+
+SELECT p.PNAME,       d.DNAMEFROM Patient pJOIN Appointment aON p.PID = a.PIDJOIN Doctor dON a.DID = d.DID;
+
+Q5. Doctor Name and Specialization having Highest Consultation Fee
+
+SELECT d.DNAME,       d.SPECIALIZATIONFROM Doctor dJOIN Appointment aON d.DID = a.DIDWHERE a.FEES =(    SELECT MAX(FEES)    FROM Appointment);
+
+Q6. Increase Fees by 10% for Cardiology and Neurology
+
+UPDATE AppointmentSET FEES = FEES + (FEES * 0.10)WHERE DID IN(    SELECT DID    FROM Doctor    WHERE SPECIALIZATION IN ('Cardiology','Neurology'));Q1. Create the Tables
+Customers Table
+CREATE TABLE Customers(    C_ID CHAR(4),    Name VARCHAR(30) NOT NULL,    City VARCHAR(10)    CHECK(City IN ('Delhi','Mumbai','Kolkata','Jaipur')),    Phone_no VARCHAR(10) NOT NULL,    CONSTRAINT pk_customer    PRIMARY KEY(C_ID),    CONSTRAINT chk_cid    CHECK(C_ID LIKE 'C___'));
+
+Accounts Table
+
+CREATE TABLE Accounts(    ANO CHAR(5),    C_ID CHAR(4),    Type VARCHAR(20) NOT NULL,    Balance NUMBER    CHECK(Balance > 0),    CONSTRAINT pk_account    PRIMARY KEY(ANO),    CONSTRAINT fk_customer    FOREIGN KEY(C_ID)    REFERENCES Customers(C_ID),    CONSTRAINT chk_ano    CHECK(ANO LIKE 'A____'));
+
+Transactions Table
+
+CREATE TABLE Transactions(    CID CHAR(4),    ANO CHAR(5),    Type VARCHAR(20) NOT NULL,    Amount NUMBER    CHECK(Amount > 1000),    CONSTRAINT pk_transaction    PRIMARY KEY(CID,ANO),    CONSTRAINT fk_cid    FOREIGN KEY(CID)    REFERENCES Customers(C_ID),    CONSTRAINT fk_ano    FOREIGN KEY(ANO)    REFERENCES Accounts(ANO));
+
+Insert Values
+Customers
+
+INSERT INTO Customers VALUES('C001','Ramesh Kumar','Delhi','9876543210');INSERT INTO Customers VALUES('C002','Anita Sharma','Mumbai','9123456780');INSERT INTO Customers VALUES('C003','Suresh Verma','Jaipur','9988776655');INSERT INTO Customers VALUES('C004','Neha Singh','Kolkata','9090909090');
+
+Accounts
+
+INSERT INTO Accounts VALUES('A1001','C001','Savings',50000);INSERT INTO Accounts VALUES('A1002','C002','Current',75000);INSERT INTO Accounts VALUES('A1003','C003','Savings',30000);INSERT INTO Accounts VALUES('A1004','C004','Savings',90000);
+
+Transactions
+
+INSERT INTO Transactions VALUES('C001','A1001','Deposit',10000);INSERT INTO Transactions VALUES('C002','A1002','Withdrawal',5000);INSERT INTO Transactions VALUES('C003','A1003','Deposit',7000);INSERT INTO Transactions VALUES('C004','A1004','Withdrawal',15000);
+
+Q2. Show Customer Name along with Total Number of Transactions
+
+SELECT c.Name,       COUNT(*) AS Total_TransactionsFROM Customers cJOIN Transactions tON c.C_ID = t.CIDGROUP BY c.Name;
+
+Q3. Display Customer Name along with Account Type
+
+SELECT c.Name,       a.TypeFROM Customers cJOIN Accounts aON c.C_ID = a.C_ID;
+
+Q4. Display Account Details along with Total Transaction Amount per Account
+
+SELECT a.ANO,       a.C_ID,       a.Type,       a.Balance,       SUM(t.Amount) AS Total_Transaction_AmountFROM Accounts aJOIN Transactions tON a.ANO = t.ANOGROUP BY a.ANO,         a.C_ID,         a.Type,         a.Balance;
+
+Q5. Display Customer Details having Highest Account Balance (Using Subquery)
+
+SELECT c.*FROM Customers cJOIN Accounts aON c.C_ID = a.C_IDWHERE a.Balance =(    SELECT MAX(Balance)    FROM Accounts);
+
+Q6. Update Balance by Adding ₹5000 to all Savings Accounts
+
+UPDATE AccountsSET Balance = Balance + 5000WHERE Type = 'Savings';
