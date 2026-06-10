@@ -1,0 +1,35 @@
+CREATE TABLE Employee(
+
+    -- PRIMARY KEY
+    Emp_ID CHAR(5) PRIMARY KEY,
+
+    -- NOT NULL
+    Emp_Name VARCHAR(30) NOT NULL,
+
+    -- UNIQUE
+    Email VARCHAR(50) UNIQUE,
+
+    -- DEFAULT
+    City VARCHAR(20) DEFAULT 'Delhi',
+
+    -- CHECK
+    Age NUMBER CHECK(Age > 18),
+
+    Salary NUMBER,
+
+    Dept_ID CHAR(4),
+
+    -- CHECK with LIKE
+    CONSTRAINT chk_empid
+    CHECK(Emp_ID LIKE 'E____'),
+
+    -- FOREIGN KEY
+    CONSTRAINT fk_dept
+    FOREIGN KEY(Dept_ID)
+    REFERENCES Department(Dept_ID)
+);
+Parent Table for Foreign Key
+CREATE TABLE Department(
+    Dept_ID CHAR(4) PRIMARY KEY,
+    Dept_Name VARCHAR(20) NOT NULL
+);
